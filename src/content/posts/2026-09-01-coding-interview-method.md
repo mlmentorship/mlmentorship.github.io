@@ -130,6 +130,7 @@ The snippets show the main steps, not complete solutions. Work out the missing s
 <details>
 <summary>1. Subarray Sum Equals K</summary>
 
+- **Problem:** Given an integer array and a target, count nonempty contiguous subarrays with that sum.
 - A range sum is the difference between two prefix totals.
 - Count earlier totals equal to `curr_sum - target`; frequencies preserve multiple matching boundaries.
 - Seed one zero prefix. Count before storing, so only earlier boundaries contribute.
@@ -146,6 +147,7 @@ for n in nums:
 <details style="margin-inline-start:1.25rem">
 <summary>Two Sum</summary>
 
+- **Problem:** Return two distinct indices in `nums` whose values sum to `target`, or `[]` if none exist.
 - **Change:** Return one pair, not a range count. Keep one earlier index per value.
 
   ```python
@@ -166,6 +168,7 @@ for n in nums:
 <details style="margin-inline-start:1.25rem">
 <summary>Random Pick with Weight</summary>
 
+- **Problem:** Given positive weights, choose an index randomly with probability proportional to its weight.
 - **Contrast:** Running totals mark weighted buckets instead of counting earlier matches.
 
   ```python
@@ -184,6 +187,7 @@ for n in nums:
 <details style="margin-inline-start:1.25rem">
 <summary>Product of Array Except Self</summary>
 
+- **Problem:** For each position in `nums`, return the product of all other values without using division.
 - **Contrast:** Combine contributions on either side of each index, without division. First store the product strictly to its left.
 
   ```python
@@ -208,6 +212,7 @@ for n in nums:
 <details>
 <summary>2. Minimum Window Substring</summary>
 
+- **Problem:** Return the shortest substring of `s` containing every character in `t`, including repeats, or `""` if none exists.
 - Cover every required character, including repeats; assume `t` is nonempty.
 - Expand until the window covers `t`, then shrink while coverage holds.
 - Removing a required occurrence creates a deficit. Keep the shortest valid window seen.
@@ -228,6 +233,7 @@ for right, c in enumerate(s):
 <details style="margin-inline-start:1.25rem">
 <summary>Longest Substring Without Repeating Characters</summary>
 
+- **Problem:** Given a string, return the length of its longest substring without repeated characters.
 - **Change:** Keep characters unique instead of covering required characters. Store each character's most recent position.
 
   ```python
@@ -251,6 +257,7 @@ for right, c in enumerate(s):
 <details>
 <summary>3. 3Sum</summary>
 
+- **Problem:** Find all unique triples in `nums` that sum to zero, using three distinct indices.
 - Sort, then fix one value and seek a pair that cancels it.
 - A low total needs a larger left value; a high total needs a smaller right value.
 - Skip repeated anchor and left values to avoid duplicate triples.
@@ -278,6 +285,7 @@ for i, a in enumerate(nums):
 <details style="margin-inline-start:1.25rem">
 <summary>Valid Palindrome II</summary>
 
+- **Problem:** Given a string, check whether deleting at most one character can make it a palindrome.
 - **Contrast:** Compare string ends instead of numeric totals. Allow at most one deletion.
 
   ```python
@@ -300,6 +308,7 @@ for i, a in enumerate(nums):
 <details>
 <summary>4. Koko Eating Bananas</summary>
 
+- **Problem:** Find the smallest integer speed, in bananas per hour, that finishes all piles within `h` hours. Use one pile per hour.
 - Search speeds, not pile positions. If a speed finishes in time, every faster speed does too.
 - Use ceiling division to count each pile's hours.
 - Keep a working speed, then try slower ones. Assume positive piles and enough hours for one visit per pile.
@@ -319,6 +328,7 @@ while l <= r:
 <details style="margin-inline-start:1.25rem">
 <summary>Binary Search</summary>
 
+- **Problem:** Given an ascending sorted array, return the index of `target`, or `-1` if it is absent.
 - **Change:** Find an exact value in a sorted array, rather than the smallest working speed.
 
   ```python
@@ -344,6 +354,7 @@ while l <= r:
 <details>
 <summary>5. Daily Temperatures</summary>
 
+- **Problem:** For each day's temperature, return the days until a warmer day; use zero if none follows.
 - Store indices waiting for their first warmer day.
 - Waiting temperatures stay the same or decrease from bottom to top. A warmer day resolves colder entries at the top.
 - Pop the waiting index before subtracting it; days without a warmer day stay zero.
@@ -360,6 +371,7 @@ for i, t in enumerate(temperatures):
 <details style="margin-inline-start:1.25rem">
 <summary>Valid Parentheses</summary>
 
+- **Problem:** Given only `()`, `[]` and `{}` brackets, check whether each opener closes in the correct order.
 - **Contrast:** Nested brackets close in reverse order; no temperature ordering is involved.
 
   ```python
@@ -383,6 +395,7 @@ for i, t in enumerate(temperatures):
 <details style="margin-inline-start:1.25rem">
 <summary>Basic Calculator II</summary>
 
+- **Problem:** Evaluate an expression of nonnegative integers using `+`, `-`, `*` and `/`, without parentheses. Division truncates toward zero.
 - **Contrast:** Parse a valid expression without parentheses. Store signed terms, but resolve multiplication and division immediately.
 
   ```python
@@ -413,6 +426,7 @@ for i, t in enumerate(temperatures):
 <details>
 <summary>6. Merge Intervals</summary>
 
+- **Problem:** Given intervals, merge overlapping ranges and return the nonoverlapping result; touching endpoints count as overlap.
 - Sort by start time; only the last merged range can overlap the next interval.
 - Extend that range's end, or start a new range.
 - Touching endpoints merge. This fragment assumes a nonempty interval list.
@@ -430,6 +444,7 @@ for curr in intervals[1:]:
 <details style="margin-inline-start:1.25rem">
 <summary>Meeting Rooms II</summary>
 
+- **Problem:** Return the minimum rooms needed for meeting intervals. A room is free when its previous meeting ends.
 - **Contrast:** Count allocated rooms instead of merging ranges. Keep one ending time per room in a min-heap.
 
   ```python
@@ -452,6 +467,7 @@ for curr in intervals[1:]:
 <details>
 <summary>7. Kth Largest Element</summary>
 
+- **Problem:** Return the kth largest value in `nums`, counting duplicates as separate entries.
 - Keep the largest `k` values seen; the smallest retained value is the cutoff.
 - Push each value, then pop when the heap exceeds `k` entries.
 - With `1 <= k <= len(nums)`, the final heap root is the answer. Duplicates count separately.
@@ -467,6 +483,7 @@ for n in nums:
 <details style="margin-inline-start:1.25rem">
 <summary>Merge k Sorted Lists</summary>
 
+- **Problem:** Given `k` sorted linked lists, merge their nodes into one sorted linked list.
 - **Contrast:** Keep one candidate head per sorted list, rather than the largest values. The source index breaks equal-value ties.
 
   ```python
@@ -490,6 +507,7 @@ for n in nums:
 <details>
 <summary>8. Jump Game</summary>
 
+- **Problem:** Given maximum jump lengths in `nums`, decide whether the last index is reachable from index 0.
 - Track the farthest position reachable from earlier reachable indices.
 - An index beyond that bound cannot be reached; otherwise extend the bound with `i + n`.
 - Reachability needs one bound, not a chosen jump path. Values are nonnegative.
@@ -507,6 +525,7 @@ for i, n in enumerate(nums):
 <details>
 <summary>9. Reverse Linked List</summary>
 
+- **Problem:** Given the head of a singly linked list, reverse its links and return the new head.
 - `prev` heads the reversed prefix; `curr` heads the untouched suffix.
 - Save the next pointer before reversing the current link.
 - Once `curr` is empty, `prev` is the new head.
@@ -522,6 +541,7 @@ while curr:
 <details style="margin-inline-start:1.25rem">
 <summary>Merge Two Sorted Lists</summary>
 
+- **Problem:** Merge two sorted singly linked lists into one sorted list by reusing their nodes.
 - **Change:** Reuse nodes in sorted order instead of reversing them. A dummy head anchors the output.
 
   ```python
@@ -545,6 +565,7 @@ while curr:
 <details style="margin-inline-start:1.25rem">
 <summary>Linked List Cycle</summary>
 
+- **Problem:** Given a linked list, check whether following `next` links can revisit the same node.
 - **Contrast:** Detect repeated node identity without changing links. Start a slow and a fast pointer together.
 
   ```python
@@ -566,6 +587,7 @@ while curr:
 <details>
 <summary>10. LRU Cache</summary>
 
+- **Problem:** Implement a cache with $O(1)$ `get` and `put`, evicting the least recently used key when capacity is exceeded.
 - A map finds each node; a doubly linked list orders keys from oldest to newest use.
 - Each read or update moves its node to the newest end.
 - On overflow, evict the oldest node from both structures. Dummy endpoints keep rewiring uniform.
@@ -582,6 +604,7 @@ while curr:
 <details>
 <summary>11. Diameter of Binary Tree</summary>
 
+- **Problem:** Given a binary tree, return its longest path length between any two nodes, measured in edges.
 - Each child returns its depth. A path through this node uses both depths.
 - Return one branch upward, but keep the best cross-node path separately.
 - Measure diameter in edges: a one-node tree has diameter 0.
@@ -599,6 +622,7 @@ def depth(node):
 <details style="margin-inline-start:1.25rem">
 <summary>Maximum Depth of Binary Tree</summary>
 
+- **Problem:** Return the number of nodes on the longest root-to-leaf path in a binary tree.
 - **Change:** Return only the longest downward path. Empty subtrees contribute zero.
 
   ```python
@@ -619,6 +643,7 @@ def depth(node):
 <details style="margin-inline-start:1.25rem">
 <summary>Binary Tree Level Order Traversal</summary>
 
+- **Problem:** Return a binary tree's values level by level, from top to bottom and left to right.
 - **Contrast:** Group nodes by distance from the root. A queue represents one level at each outer iteration.
 
   ```python
@@ -643,6 +668,7 @@ def depth(node):
 <details style="margin-inline-start:1.25rem">
 <summary>Validate Binary Search Tree</summary>
 
+- **Problem:** Check BST ordering in a binary tree: every node's left descendants must be smaller and right descendants larger.
 - **Contrast:** Pass allowed value bounds down to children instead of combining child depths.
 
   ```python
@@ -664,6 +690,7 @@ def depth(node):
 <details>
 <summary>12. Implement Trie</summary>
 
+- **Problem:** Store lowercase words. Support insertion, whole-word lookup and checking whether any word starts with a given prefix.
 - Lowercase words with a shared prefix reuse the same character path.
 - A terminal marker distinguishes a complete word from a prefix.
 - After inserting `"apple"`, `"app"` is a prefix, not yet a stored word.
@@ -682,6 +709,7 @@ node["$"] = True
 <details>
 <summary>13. Rotting Oranges</summary>
 
+- **Problem:** In a grid, rot spreads to four-way neighbors each minute. Return minutes until all oranges rot, or `-1` if impossible.
 - Start with all rotten cells; `fresh` counts the remaining fresh oranges.
 - One queue layer is one minute. Mark neighbors when enqueuing them to prevent duplicate infection.
 - Fresh cells left after the queue empties are unreachable.
@@ -703,6 +731,7 @@ while queue and fresh:
 <details style="margin-inline-start:1.25rem">
 <summary>Number of Islands</summary>
 
+- **Problem:** Given a grid of land and water, count islands connected horizontally or vertically, not diagonally.
 - **Change:** Count connected groups of land, not minutes. Each unvisited land cell starts one flood fill.
 
   ```python
@@ -726,6 +755,7 @@ while queue and fresh:
 <details style="margin-inline-start:1.25rem">
 <summary>Rotate Image</summary>
 
+- **Problem:** Rotate a square matrix 90 degrees clockwise in place, without using another matrix.
 - **Contrast:** Change cell positions, not connections. First transpose: swap entries across the main diagonal.
 
   ```python
@@ -748,6 +778,7 @@ while queue and fresh:
 <details>
 <summary>14. Course Schedule</summary>
 
+- **Problem:** Given courses and prerequisite pairs, decide whether all courses can be completed.
 - Direct each edge from prerequisite to course.
 - In-degree counts remaining prerequisites. A zero count means ready; finishing that course reduces its neighbors' counts.
 - If fewer than `numCourses` courses are processed, a cycle remains.
@@ -767,6 +798,7 @@ queue = deque(i for i in range(numCourses) if in_degree[i] == 0)
 <details>
 <summary>15. Redundant Connection</summary>
 
+- **Problem:** Given a tree plus one undirected edge, return the last input edge whose removal restores a tree.
 - Union-find tracks connected groups by their roots.
 - An edge between equal roots closes a cycle; different roots can be joined.
 - Use path compression and union by size when filling in the omitted setup.
@@ -792,6 +824,7 @@ for u, v in edges:
 <details>
 <summary>16. Network Delay Time</summary>
 
+- **Problem:** Given directed edges with nonnegative travel times, return the time to reach all nodes from `k`, or `-1`.
 - With nonnegative weights, expand the smallest known arrival time first.
 - Update distances when a faster route is found. Skip older heap entries with worse times.
 - The latest shortest arrival is the answer. Any unreachable node makes delivery impossible.
@@ -813,6 +846,7 @@ while heap:
 <details>
 <summary>17. Is Graph Bipartite?</summary>
 
+- **Problem:** Can an undirected graph's nodes form two groups such that every edge connects nodes from different groups?
 - Connected nodes need different colors.
 - A later visit must match a node's existing color.
 - Check every separate part of the graph. An odd cycle causes a color conflict.
@@ -833,6 +867,7 @@ return all(is_bipartite(node, 0) for node in range(len(adj)) if node not in colo
 <details>
 <summary>18. Coin Change</summary>
 
+- **Problem:** Given positive coin values, find the fewest coins totaling `amount`, with unlimited reuse. Return `-1` if impossible.
 - Use the remaining amount as the state. Try each positive coin that fits.
 - Cache the fewest coins needed for each amount.
 - Zero needs no coins. Infinity means no combination fits.
@@ -849,6 +884,7 @@ def dfs(rem):
 <details style="margin-inline-start:1.25rem">
 <summary>House Robber</summary>
 
+- **Problem:** Given house values, return the most money you can take without taking from adjacent houses.
 - **Contrast:** Maximize money without taking adjacent houses. This array reminder assumes at least two houses.
 
   ```python
@@ -868,6 +904,7 @@ def dfs(rem):
 <details style="margin-inline-start:1.25rem">
 <summary>Word Break</summary>
 
+- **Problem:** Given a string and dictionary, decide whether the string can be split into dictionary words; words may be reused.
 - **Change:** Track which string prefixes can be made from dictionary words. Start with the empty prefix.
 
   ```python
@@ -888,6 +925,7 @@ def dfs(rem):
 <details>
 <summary>19. Edit Distance</summary>
 
+- **Problem:** Return the fewest character insertions, deletions and replacements needed to turn one given string into another.
 - Each cell aligns two prefixes and stores their minimum edit count.
 - Matching characters use the diagonal unchanged; otherwise choose deletion, insertion or replacement.
 - Empty-prefix borders cost the other prefix's length.
@@ -904,6 +942,7 @@ dp[i][0], dp[0][j] = i, j
 <details>
 <summary>20. Combination Sum</summary>
 
+- **Problem:** Given distinct positive candidates, find all combinations that sum to `target`. Each candidate may be used repeatedly.
 - Build all combinations of positive, distinct candidates that total the target.
 - Choose a value, explore its remainder, then undo the choice.
 - Reusing index `i` allows repeated values; increasing indices avoid different orders of the same combination.
@@ -925,6 +964,7 @@ def backtrack(start, rem, path):
 <details style="margin-inline-start:1.25rem">
 <summary>Subsets</summary>
 
+- **Problem:** Given distinct integers, return every subset, including the empty subset.
 - **Change:** Every partial path is a valid answer, including the empty path. Remove the target-sum condition.
 
   ```python
@@ -947,6 +987,7 @@ def backtrack(start, rem, path):
 <details style="margin-inline-start:1.25rem">
 <summary>Single Number</summary>
 
+- **Problem:** Given integers where every value appears twice except one, return the unpaired value.
 - **Contrast:** Every value appears twice except one. XOR cancels paired values without exploring possibilities.
 
   ```python
