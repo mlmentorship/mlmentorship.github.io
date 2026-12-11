@@ -13,20 +13,17 @@ aliases: []
 prerequisites: []
 ---
 
-Find the deepest original tree node that is an ancestor of both given target nodes.
+Move down only while both targets choose the same child. Their first split, or equality with a target, ends the search.
 
 ## Problem
 
-**Input.** A finite strict binary search tree and two target references that are actual nodes in that tree.
+**Input.** The root of a finite strict BST with unique integer values, and two target nodes that belong to this tree.
 
-**Output.** Return their lowest common ancestor as the original node object, not a value or copied node.
+**Output.** Return the lowest node whose subtree contains both target nodes.
 
-**Rules.** Values are unique integers, with no cycles or shared children.
-A node counts as its own ancestor. The targets may be identical or one may be the other's ancestor.
-Both targets must exist; missing targets require the checked variant below. Preserve the tree.
+**Rules.** A node counts as its own ancestor. The targets may be the same node.
 
-**Example.** In a BST with root 6 and children 2 and 8, those children have common ancestor node 6.
-If node 4 lies below node 2, targets 2 and 4 instead return node 2.
+**Example.** In the pictured tree, targets three and five have lowest common ancestor four.
 
 ## Picture
 

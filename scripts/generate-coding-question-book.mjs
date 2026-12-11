@@ -155,57 +155,7 @@ function renderArrayScene(scene) {
   return `${graph}${inventory}${renderMeta(scene, ['type', 'items', 'marks', 'graphCompanion', 'arraySummary', 'savedRange', 'fitArray', 'indexLabels', 'arrayColumns'])}`;
 }
 
-function renderComplementLookupScene(scene) {
-  const current = scene.marks.find((item) => item.key === 'scan-cursor')?.index;
-  assert(Number.isInteger(current), 'Complement lookup needs one stable scan cursor');
-  const value = Number(scene.items[current]);
-  const needed = Number(scene.lookupTarget) - value;
-  const entries = scene.map.map(([key, index]) => {
-    assert.match(index, /^index \d+$/, 'Complement lookup map must retain original indices');
-    return { key: Number(key), index: Number(index.slice(6)) };
-  });
-  const earlier = entries.find((entry) => entry.key === needed && entry.index < current);
-  const hit = scene.lookupPhase === 'hit' || scene.lookupPhase === 'return';
-  assert.equal(Boolean(earlier), hit, 'Complement lookup phase must agree with the prior map');
-  const titleId = `coding-complement-${scene.lookupPhase}-${current}-title`;
-  const descriptionId = `coding-complement-${scene.lookupPhase}-${current}-desc`;
-  const markers = (index) => scene.marks.filter((item) => item.index === index).map((item) => {
-    const center = 88 + item.index * 128;
-    return `<g${motionKey(item.key)}><text x="${center}" y="60" text-anchor="middle" font-size="22">${item.index === current ? `i = ${current}` : 'earlier'}</text><path d="M${center} 68V86M${center - 5} 80L${center} 86L${center + 5} 80" fill="none" stroke="var(--viz-${item.tone}-stroke)" stroke-width="2"/></g>`;
-  }).join('');
-  const cells = scene.items.map((item, index) => {
-    const tone = scene.marks.find((mark) => mark.index === index)?.tone ?? 'neutral';
-    return `<g${motionKey(`value-${index}`)}><rect x="${32 + index * 128}" y="92" width="112" height="80" rx="3" fill="var(--viz-${tone}-bg)" stroke="var(--viz-${tone}-stroke)"/><text x="${88 + index * 128}" y="126" text-anchor="middle" font-size="28">${escapeHtml(item)}</text><text x="${88 + index * 128}" y="158" text-anchor="middle" font-size="20">index ${index}</text>${markers(index)}</g>`;
-  }).join('');
-  const rows = entries.map((entry, index) => {
-    const matched = hit && entry === earlier;
-    const inserted = scene.lookupPhase === 'saved' && entry.index === current;
-    return `<g data-lookup-key="${entry.key}" data-saved-index="${entry.index}"${matched ? ' data-lookup-match="true"' : ''}><rect x="32" y="${370 + index * 44}" width="282" height="44" fill="var(--viz-${matched ? 'output' : 'neutral'}-bg)" stroke="var(--viz-${matched ? 'output' : 'neutral'}-stroke)"${inserted ? ' stroke-dasharray="5 3"' : ''}/><text x="100" y="${400 + index * 44}" text-anchor="middle">${entry.key}</text><text x="246" y="${400 + index * 44}" text-anchor="middle">${entry.index}</text></g>`;
-  }).join('');
-  const phaseLabels = {
-    next: ['NEXT LOOKUP', 'only prior', 'indices count'],
-    miss: ['MISS', `No saved ${needed}`, `before i = ${current}`],
-    saved: ['AFTER MISS', `save ${value} -> ${current}`, 'then advance'],
-    hit: ['HIT', `key ${needed} gives`, `index ${earlier?.index}`],
-    return: ['RETURN', 'two distinct', 'indices'],
-  }[scene.lookupPhase];
-  assert(phaseLabels, 'Unknown complement lookup phase');
-  const status = phaseLabels.map((label, index) => `<text x="342" y="${350 + index * 36}" font-size="22"${index === 0 ? ' font-weight="700"' : ''}>${escapeHtml(label)}</text>`).join('');
-  const matchedCenter = 392 + entries.indexOf(earlier) * 44;
-  const lookup = hit ? `<path d="M32 250H16V${matchedCenter}H32M24 ${matchedCenter - 6}L32 ${matchedCenter}L24 ${matchedCenter + 6}" fill="none" stroke="var(--viz-focus-stroke)" stroke-width="2"/><path d="M314 ${matchedCenter}H328V474H280V488M274 480L280 488L286 480" fill="none" stroke="var(--viz-output-stroke)" stroke-width="2"/>` : '';
-  const result = hit
-    ? `seen[${needed}] = ${earlier.index}; ${scene.lookupPhase === 'return' ? `return [${earlier.index}, ${current}]` : `earlier index ${earlier.index}`}`
-    : scene.lookupPhase === 'saved'
-      ? `Saved only after the miss: ${value} -> ${current}`
-      : scene.lookupPhase === 'miss'
-        ? `${needed} absent: do not reuse index ${current}.`
-        : 'No earlier entries are saved yet.';
-  const proof = hit ? `<text x="280" y="580" text-anchor="middle" font-size="22">nums[${earlier.index}] + nums[${current}] = ${needed} + ${value} = ${scene.lookupTarget}</text>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 600" role="img" aria-labelledby="${titleId} ${descriptionId}" data-complement-lookup="${scene.lookupPhase}" style="width:100%; min-width:0; height:auto; font-family:var(--font-ui); font-size:24px; fill:var(--c-text)"><title id="${titleId}">Complement lookup at index ${current}: ${escapeHtml(phaseLabels[0])}</title><desc id="${descriptionId}">The indexed input is ${escapeHtml(scene.items.join(', '))}, target ${scene.lookupTarget}. Needed equals ${scene.lookupTarget} minus ${value}, or ${needed}. ${escapeHtml(result)}. Dashed new map rows are inserted only after a failed lookup.</desc><text x="32" y="30">nums; target = ${scene.lookupTarget}</text>${cells}<path d="M${88 + current * 128} 172V222M${82 + current * 128} 214L${88 + current * 128} 222L${94 + current * 128} 214" fill="none" stroke="var(--viz-focus-stroke)" stroke-width="2"/><rect x="32" y="222" width="496" height="58" rx="3" fill="var(--viz-focus-bg)" stroke="var(--viz-focus-stroke)"/><text x="280" y="258" text-anchor="middle">${scene.lookupTarget} - ${value} = ${needed}${scene.lookupPhase === 'saved' ? ' : MISS before save' : ''}</text><text x="32" y="314" font-size="22">seen${scene.lookupPhase === 'saved' ? ': after saving' : ': before saving current'}</text><rect x="32" y="332" width="282" height="126" fill="var(--viz-neutral-bg)" stroke="var(--viz-neutral-stroke)"/><path d="M32 370H314M172 332V458" fill="none" stroke="var(--viz-neutral-stroke)"/><text x="100" y="358" text-anchor="middle" font-size="22">value</text><text x="246" y="358" text-anchor="middle" font-size="20">saved index</text>${rows || '<text x="172" y="414" text-anchor="middle">empty</text>'}${status}${lookup}<rect x="32" y="488" width="496" height="62" rx="3" fill="var(--viz-${hit ? 'output' : 'neutral'}-bg)" stroke="var(--viz-${hit ? 'output' : 'neutral'}-stroke)"/><text x="280" y="526" text-anchor="middle" font-size="22">${escapeHtml(result)}</text>${proof}</svg>`;
-}
-
 function renderArrayMapScene(scene) {
-  if (scene.lookupTarget !== undefined) return renderComplementLookupScene(scene);
   const map = (scene.map ?? []).map(([key, value]) => `<span class="coding-trace-map-entry"><b>${escapeHtml(key)}</b><span>${escapeHtml(value)}</span></span>`).join('');
   return `<div class="coding-trace-array-map">${renderArrayScene(scene)}<div class="coding-trace-map"><span class="coding-trace-label">${escapeHtml(scene.mapLabel ?? 'saved state')}</span>${map || '<span class="coding-trace-empty">empty</span>'}</div></div>`;
 }
@@ -236,9 +186,9 @@ function renderGridScene(scene) {
   }).join('');
   const grid = `<div class="coding-trace-grid${Array.isArray(scene.pathRoute) ? ' has-path' : ''}" style="--trace-cols:${Math.max(1, scene.rows[0]?.length ?? 1)}" role="group" aria-label="Grid state">${renderGridCells(scene)}${links}</div>`;
   const picture = scene.graphCompanion
-    ? `${renderGraphScene(scene.graphCompanion, false)}${scene.gridVisible ? grid : `<details><summary>${escapeHtml(scene.gridSummary ?? 'Input adjacency matrix')}</summary>${grid}</details>`}`
+    ? `${renderGraphScene(scene.graphCompanion, false)}<details><summary>${escapeHtml(scene.gridSummary ?? 'Input adjacency matrix')}</summary>${grid}</details>`
     : grid;
-  return `${picture}${renderMeta(scene, ['type', 'rows', 'marks', 'graphCompanion', 'gridSummary', 'gridVisible', 'pathRoute'])}`;
+  return `${picture}${renderMeta(scene, ['type', 'rows', 'marks', 'graphCompanion', 'gridSummary', 'pathRoute'])}`;
 }
 
 function renderQueueGridScene(scene) {
@@ -248,12 +198,7 @@ function renderQueueGridScene(scene) {
     return `<div class="coding-trace-queue-grid-row${state}"${motionKey(`adjacency-row-${rowIndex}`)}><span class="coding-trace-label">${rowIndex}</span>${row.map((value, columnIndex) => `<span class="coding-trace-grid-cell"${motionKey(`adjacency-${rowIndex}-${columnIndex}`)}>${escapeHtml(value)}</span>`).join('')}</div>`;
   }).join('');
   const queue = (scene.queue ?? []).map((item) => `<span class="coding-trace-queue-item"${motionKey(`frontier-${item}`)}>${escapeHtml(item)}</span>`).join('');
-  const inventory = `<div class="coding-trace-queue-grid">${rows}</div>`;
-  const picture = scene.graphCompanion
-    ? `${renderGraphScene(scene.graphCompanion, false)}<details><summary>${escapeHtml(scene.gridSummary ?? 'Input adjacency lists')}</summary>${inventory}</details>`
-    : inventory;
-  const metadata = scene.graphCompanion ? renderMeta(scene, ['type', 'rows', 'queue', 'start', 'visited', 'graphCompanion', 'gridSummary', 'frontierLabel']) : '';
-  return `${picture}<div class="coding-trace-queue"><span class="coding-trace-label">${escapeHtml(scene.frontierLabel ?? 'queue')}</span>${queue || '<span class="coding-trace-empty">empty</span>'}</div>${metadata}`;
+  return `<div class="coding-trace-queue-grid">${rows}</div><div class="coding-trace-queue"><span class="coding-trace-label">queue</span>${queue || '<span class="coding-trace-empty">empty</span>'}</div>`;
 }
 
 function renderStackScene(scene) {
@@ -262,7 +207,6 @@ function renderStackScene(scene) {
 }
 
 let graphTopologyId = 0;
-const graphMarkerIds = new Set();
 
 function renderGraphScene(scene, retainMotion = true) {
   const width = scene.width ?? 480;
@@ -272,15 +216,8 @@ function renderGraphScene(scene, retainMotion = true) {
     x: scene.positions?.[node]?.x ?? width / 2 + Math.cos(-Math.PI / 2 + index * Math.PI * 2 / scene.nodes.length) * Math.min(170, 45 * scene.nodes.length),
     y: scene.positions?.[node]?.y ?? height / 2 + Math.sin(-Math.PI / 2 + index * Math.PI * 2 / scene.nodes.length) * 78,
   }));
-  const requestedMarkerId = scene.markerId ?? `coding-graph-arrow-${graphTopologyId++}`;
-  let markerId = requestedMarkerId;
-  for (let instance = 1; graphMarkerIds.has(markerId); instance += 1) markerId = `${requestedMarkerId}-${instance}`;
-  graphMarkerIds.add(markerId);
+  const markerId = scene.markerId ?? `coding-graph-arrow-${graphTopologyId++}`;
   const endpoint = (edge, first) => {
-    const parts = String(edge).split(/<->|->|-/);
-    const exactToken = parts[first ? 0 : parts.length - 1]?.trim();
-    const exact = positions.find((item) => String(item.node) === exactToken);
-    if (exact) return exact.node;
     const tokens = String(edge).match(/[A-Za-z]*\s*\d+|[A-Za-z]+/g) ?? [];
     const token = tokens[first ? 0 : tokens.length - 1]?.trim();
     return positions.find((item) => item.node === token || String(item.node).split(' ').at(-1) === token)?.node;
@@ -296,14 +233,14 @@ function renderGraphScene(scene, retainMotion = true) {
     const label = scene.edgeLabels === false ? '' : scene.edgeLabels?.[edge] ?? (scene.edgeLabelMode === 'weight' ? String(edge).match(/-(\d+)->/)?.[1] ?? edge : edge);
     return `<g${retainMotion ? motionKey(`edge-${edge}-${index}`) : ''}${rejected ? ' data-invalid-transition' : ''}><line class="coding-trace-edge-line${rejected ? ' is-rejected' : ''}" x1="${from.x + deltaX / length * 26}" y1="${from.y + deltaY / length * 26}" x2="${to.x - deltaX / length * 29}" y2="${to.y - deltaY / length * 29}"${directed ? ` marker-end="url(#${markerId})"` : ''} />${label ? `<text class="coding-trace-graph-edge-label" x="${(from.x + to.x) / 2}" y="${(from.y + to.y) / 2 - 7}">${escapeHtml(label)}</text>` : ''}</g>`;
   }).join('');
-  const nodes = positions.map(({ node, x, y }) => {
-    const state = scene.start === node ? ' is-focus' : scene.stateNodes?.includes(node) || scene.visited?.some((item) => String(item).startsWith(`${node}:`) || item === node) ? ' is-state' : '';
-    return `<g class="coding-trace-graph-node${state}"${retainMotion ? motionKey(`node-${node}`) : ''}><circle cx="${x}" cy="${y}" r="23" /><text x="${x}" y="${y + 4}">${escapeHtml(scene.nodeLabels?.[node] ?? node)}</text></g>`;
+  const nodes = positions.map(({ node, x, y }, index) => {
+    const state = scene.start === node ? ' is-focus' : scene.visited?.some((item) => String(item).startsWith(`${node}:`) || item === node) ? ' is-state' : '';
+    return `<g class="coding-trace-graph-node${state}"${retainMotion ? motionKey(`node-${node}`) : ''}><circle cx="${x}" cy="${y}" r="23" /><text x="${x}" y="${y + 4}">${escapeHtml(node)}</text></g>`;
   }).join('');
   const regions = (scene.regions ?? []).map((region) => `<text class="coding-trace-graph-region" x="${region.x}" y="${region.y}">${escapeHtml(region.label)}</text>`).join('');
   const keys = ['visited', 'frontier', 'ready', 'order', 'roots', 'components', 'indegree'];
   const lists = keys.flatMap((key) => scene[key] ? [`<span><b>${key}</b>${escapeHtml(Array.isArray(scene[key]) ? scene[key].join(', ') : scene[key])}</span>`] : []).join('');
-  return `<div class="coding-trace-graph${scene.treeLayout ? ' is-tree-layout' : ''}"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(scene.ariaLabel ?? 'Connected graph topology')}"><defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="coding-trace-graph-marker" d="M 0 0 L 8 4 L 0 8 z" /></marker></defs>${regions}${edges}${nodes}</svg>${lists ? `<div class="coding-trace-meta">${lists}</div>` : ''}</div>${renderMeta(scene, ['type', 'nodes', 'edges', 'nodeLabels', 'stateNodes', 'positions', 'regions', 'edgeLabels', 'edgeLabelMode', 'rejectedEdges', 'ariaLabel', 'start', 'width', 'height', 'markerId', 'treeLayout', ...keys, 'motion'])}`;
+  return `<div class="coding-trace-graph${scene.treeLayout ? ' is-tree-layout' : ''}"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(scene.ariaLabel ?? 'Connected graph topology')}"><defs><marker id="${markerId}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path class="coding-trace-graph-marker" d="M 0 0 L 8 4 L 0 8 z" /></marker></defs>${regions}${edges}${nodes}</svg>${lists ? `<div class="coding-trace-meta">${lists}</div>` : ''}</div>${renderMeta(scene, ['type', 'nodes', 'edges', 'positions', 'regions', 'edgeLabels', 'edgeLabelMode', 'rejectedEdges', 'ariaLabel', 'start', 'width', 'height', 'markerId', 'treeLayout', ...keys, 'motion'])}`;
 }
 
 function renderTreeScene(scene) {
@@ -683,87 +620,10 @@ if (selfTest) {
   assert.throws(() => replaceVisual('No visual.', visual), /Expected one existing visual/);
   assert.throws(() => replaceVisual(`${before}\n<figure aria-labelledby="fixture-title"></figure>`, visual), /Expected one existing visual/);
   assert.throws(() => replaceVisual('```html\n<figure aria-labelledby="fixture-title"></figure>\n```', visual), /Expected one existing visual/);
-  const lookupFixture = { items: ['3', '2', '4', '7'], map: [['3', 'index 0'], ['2', 'index 1']], marks: [{ index: 1, tone: 'state', key: 'saved-complement' }, { index: 2, tone: 'focus', key: 'scan-cursor' }], lookupTarget: 6, lookupPhase: 'hit' };
-  const renderedLookup = renderArrayMapScene(lookupFixture);
-  assert.match(renderedLookup, /6 - 4 = 2/);
-  assert.match(renderedLookup, /data-lookup-key="2" data-saved-index="1" data-lookup-match="true"/);
-  assert.match(renderedLookup, /M32 250H16V436H32/);
-  assert.match(renderedLookup, /seen\[2\] = 1; earlier index 1/);
-  assert.deepEqual([...renderedLookup.matchAll(/data-motion-key="([^"]+)"/g)].map((match) => match[1]), ['value-0', 'value-1', 'saved-complement', 'value-2', 'scan-cursor', 'value-3']);
-  assert.throws(() => renderArrayMapScene({ ...lookupFixture, lookupPhase: 'miss' }), /phase must agree/);
-  const savedLookup = renderArrayMapScene({ items: ['3', '2', '4', '7'], map: [['3', 'index 0']], marks: [{ index: 0, tone: 'focus', key: 'scan-cursor' }], lookupTarget: 6, lookupPhase: 'saved' });
-  assert.match(savedLookup, /MISS before save/);
-  assert.match(savedLookup, /stroke-dasharray="5 3"/);
-  assert.doesNotMatch(savedLookup, /data-lookup-match="true"/);
-  assert.doesNotMatch(renderArrayMapScene({ items: ['3'], map: [], marks: [] }), /data-complement-lookup|<svg/);
   assert.equal(linkedMarkerOffset(['coding-linked-arrow-7-warning', 'coding-linked-arrow-8', 'coding-linked-arrow-7']), 7);
   assert.equal(linkedMarkerOffset(['coding-linked-arrow-0', 'coding-linked-arrow-1']), 0);
   assert.equal(linkedMarkerOffset(['unrelated', 'coding-linked-arrow-7-warning']), undefined);
-  const pairedGraph = {
-    nodes: ['main1', 'sub1'],
-    nodeLabels: { main1: '1', sub1: '1' },
-    edges: [],
-    start: 'main1',
-    stateNodes: ['sub1'],
-    treeLayout: true,
-    markerId: 'paired-graph-fixture',
-  };
-  const renderedGraph = renderGraphScene(pairedGraph);
-  assert.match(renderedGraph, /coding-trace-graph is-tree-layout/);
-  assert.match(renderedGraph, /coding-trace-graph-node is-focus/);
-  assert.match(renderedGraph, /coding-trace-graph-node is-state/);
-  assert.match(renderedGraph, /data-motion-key="node-main1"/);
-  assert.match(renderedGraph, /data-motion-key="node-sub1"/);
-  assert.equal((renderedGraph.match(/<text[^>]*>1<\/text>/g) ?? []).length, 2);
-  assert.doesNotMatch(renderedGraph, /<b>visited<\/b>|stateNodes|nodeLabels|treeLayout/);
-  assert.doesNotMatch(renderGraphScene(pairedGraph, false), /data-motion-key/);
-  const ordinaryGraph = renderGraphScene({ nodes: ['1', '2'], edges: ['1->2'], visited: ['2'], markerId: 'ordinary-graph-fixture' });
-  assert.match(ordinaryGraph, /class="coding-trace-graph"/);
-  assert.match(ordinaryGraph, /data-motion-key="node-1"/);
-  assert.match(ordinaryGraph, /coding-trace-graph-node is-state/);
-  assert.match(ordinaryGraph, /<b>visited<\/b>2/);
-  const coordinateGraph = renderGraphScene({
-    nodes: ['r0c0', 'r1c0', 'r0c1'],
-    edges: ['r1c0->r0c0', 'r0c0->r0c1'],
-    positions: { r0c0: { x: 40, y: 40 }, r1c0: { x: 40, y: 140 }, r0c1: { x: 140, y: 40 } },
-    edgeLabels: false,
-    markerId: 'coordinate-graph-fixture',
-  });
-  assert.match(coordinateGraph, /x1="40" y1="114" x2="40" y2="69" marker-end/);
-  assert.match(coordinateGraph, /x1="66" y1="40" x2="111" y2="40" marker-end/);
-  const weightedGraph = renderGraphScene({
-    nodes: ['S', 'T'], edges: ['S-7->T'], positions: { S: { x: 40, y: 40 }, T: { x: 140, y: 40 } }, edgeLabelMode: 'weight', markerId: 'weighted-graph-fixture',
-  });
-  assert.match(weightedGraph, /x1="66" y1="40" x2="111" y2="40" marker-end/);
-  assert.match(weightedGraph, /class="coding-trace-graph-edge-label"[^>]*>7<\/text>/);
-  const repeatedGraph = { nodes: ['first', 'second'], edges: ['first->second'], markerId: 'repeated-graph-fixture' };
-  const repeatedGraphs = renderGraphScene(repeatedGraph)
-    + renderGraphScene({ ...repeatedGraph, markerId: 'repeated-graph-fixture-1' })
-    + renderGraphScene(repeatedGraph);
-  const repeatedMarkers = [...repeatedGraphs.matchAll(/<marker id="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(repeatedMarkers, ['repeated-graph-fixture', 'repeated-graph-fixture-1', 'repeated-graph-fixture-2']);
-  assert.deepEqual([...repeatedGraphs.matchAll(/marker-end="url\(#([^)]+)\)"/g)].map(match => match[1]), repeatedMarkers);
-  const adjacencyScene = { rows: [['1'], ['0']], queue: ['1'] };
-  const originalAdjacency = renderQueueGridScene(adjacencyScene);
-  assert.match(originalAdjacency, /<span class="coding-trace-label">queue<\/span>/);
-  assert.doesNotMatch(originalAdjacency, /<details>|coding-trace-graph/);
-  const graphAdjacency = renderQueueGridScene({ ...adjacencyScene, graphCompanion: pairedGraph, frontierLabel: 'stack: top at right', stackState: '[1]' });
-  assert.match(graphAdjacency, /<span class="coding-trace-label">stack: top at right<\/span>/);
-  assert.match(graphAdjacency, /<details><summary>Input adjacency lists<\/summary>/);
-  assert.match(graphAdjacency, /<b>stackState<\/b>\[1\]/);
-  assert.deepEqual([...graphAdjacency.matchAll(/data-motion-key="([^"]+)"/g)].map((match) => match[1]), [...originalAdjacency.matchAll(/data-motion-key="([^"]+)"/g)].map((match) => match[1]));
-  const gridScene = { rows: [['0', '1'], ['1', '?']], marks: [{ row: 0, col: 0, label: 'base', key: 'base-cell' }] };
-  const originalGrid = renderGridScene(gridScene);
-  const graphGrid = renderGridScene({ ...gridScene, graphCompanion: pairedGraph });
-  const visibleGrid = renderGridScene({ ...gridScene, graphCompanion: pairedGraph, gridVisible: true });
-  assert.match(graphGrid, /<details><summary>Input adjacency matrix<\/summary>/);
-  assert.doesNotMatch(visibleGrid, /<details>/);
-  assert.match(visibleGrid, /coding-trace-graph/);
-  assert.match(visibleGrid, /coding-trace-grid/);
-  for (const rendered of [graphGrid, visibleGrid]) {
-    assert.deepEqual([...rendered.matchAll(/data-motion-key="([^"]+)"/g)].map((match) => match[1]), [...originalGrid.matchAll(/data-motion-key="([^"]+)"/g)].map((match) => match[1]));
-  }
-  console.log('Coding generator selftest passed: selective imports, exact replacement, preserved bytes, exact coordinate/legacy-weighted endpoints, graph display/state isolation, unique marker references, grid/adjacency companions with original motion identity, opt-in visible grids and invalid definition/visual rejection.');
+  console.log('Coding generator selftest passed: selective imports, exact replacement, preserved bytes and invalid definition/visual rejection.');
   process.exit(0);
 }
 if (visualsOnly) assert(requestedSlugs.size > 0, '--visuals-only requires explicit --slugs');
